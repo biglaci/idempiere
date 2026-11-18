@@ -227,10 +227,12 @@ public class Login
 				+" AND o.AD_Client_ID IN (0, c.AD_Client_ID)"
 				+" AND (r.IsAccessAllOrgs='Y'" 
 				+" OR (r.IsUseUserOrgAccess='N' AND o.AD_Org_ID IN (SELECT AD_Org_ID FROM AD_Role_OrgAccess ra" 
-				+" WHERE ra.AD_Role_ID=r.AD_Role_ID AND ra.IsActive='Y')) "
+				+" WHERE ra.AD_Role_ID=r.AD_Role_ID AND ra.IsActive='Y'"
+				+" AND ra.IsLoginable='Y')) "	// BIGLACI login: only orgs with IsLoginable='Y'
 				+" OR (r.IsUseUserOrgAccess='Y' AND o.AD_Org_ID IN (SELECT AD_Org_ID FROM AD_User_OrgAccess ua" 
 				+" WHERE ua.AD_User_ID=?"
-				+" AND ua.IsActive='Y'))) " 
+				+" AND ua.IsActive='Y'"
+				+" AND ua.IsLoginable='Y'))) "	// BIGLACI login: only orgs with IsLoginable='Y'
 				+ "ORDER BY o.Name";
 		//
 		PreparedStatement pstmt = null;
