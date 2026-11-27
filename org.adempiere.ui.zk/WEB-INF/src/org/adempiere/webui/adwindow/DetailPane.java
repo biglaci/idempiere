@@ -756,12 +756,12 @@ public class DetailPane extends Panel implements EventListener<Event>, IdSpace {
     	
     	messageContainer.appendChild(new Space());
     	
-    	if (!tabPanel.isGridView()) {
-    		Tabpanel tp = (Tabpanel) tabbox.getSelectedTabpanel();
-    		if (tp.getRecordToolbar() != null) {
-    			tp.getRecordToolbar().dynamicDisplay();
-    		}
+    	// BIGLACI > record toolbar is shown also in the grid view, keep it updated (upstream: only if (!tabPanel.isGridView()))
+    	Tabpanel tp = (Tabpanel) tabbox.getSelectedTabpanel();
+    	if (tp.getRecordToolbar() != null) {
+    		tp.getRecordToolbar().dynamicDisplay();
     	}
+    	// BIGLACI <
 	}
 
 	/**
@@ -1218,7 +1218,12 @@ public class DetailPane extends Panel implements EventListener<Event>, IdSpace {
 			if (getPagingControl() != null)
 				getPagingControl().setVisible(!toggleToFormView);
 			if (getRecordToolbar() != null) {
-				getRecordToolbar().setVisible(toggleToFormView);
+				// BIGLACI > record toolbar also in the grid view (was: setVisible(toggleToFormView))
+				// Upstream hides it in the grid view because it takes the place of the paging control
+				// (same sclass adwindow-detailpane-adtab-grid-south). With paging, the record buttons now
+				// cover the page buttons; accepted, record navigation moves across pages anyway.
+				getRecordToolbar().setVisible(true);
+				// BIGLACI <
 				if (getRecordToolbar().isVisible())
 					getRecordToolbar().dynamicDisplay();
 			}
@@ -1255,7 +1260,9 @@ public class DetailPane extends Panel implements EventListener<Event>, IdSpace {
 			if (tabPanel instanceof ADTabpanel) {
 				tabPanel.addEventListener(ADTabpanel.ON_SWITCH_VIEW_EVENT, e -> {
 					if (recordToolBar != null && tabPanel.isGridView()) {
-						recordToolBar.setVisible(false);
+						// BIGLACI > record toolbar also in the grid view (was: recordToolBar.setVisible(false))
+						recordToolBar.dynamicDisplay();
+						// BIGLACI <
 					}
 				});
 			}
@@ -1277,7 +1284,10 @@ public class DetailPane extends Panel implements EventListener<Event>, IdSpace {
 			recordToolBar = rtb;
 			Component parent = overflowPopup != null ? overflowPopup : toolbar;
 			parent.appendChild(rtb);
-			rtb.setVisible(false);
+			// BIGLACI > record toolbar also in the grid view (was: rtb.setVisible(false))
+			// it covers the paging control of the grid, see afterToggle()
+			rtb.setVisible(true);
+			// BIGLACI <
 			if (overflowPopup == null)
 				rtb.setSclass("adwindow-detailpane-adtab-grid-south");
 		}
@@ -1477,6 +1487,12 @@ public class DetailPane extends Panel implements EventListener<Event>, IdSpace {
 		private void dynamicDisplay() {
 			int rowCount = gridTab.getRowCount();
 			int currentRow = gridTab.getCurrentRow()+1;
+			// BIGLACI > the toolbar is visible also in the grid view and this runs on every status message:
+			// skip the invalidate (and the client re-layout of the whole window) when nothing changed
+			String recordInfo = currentRow+"/"+rowCount;
+			if (recordInfo.equals(btnRecordInfo.getLabel()))
+				return;
+			// BIGLACI <
 			btnRecordInfo.setLabel(currentRow+"/"+rowCount);
 			btnFirst.setDisabled(currentRow<=1);
 			btnPrevious.setDisabled(currentRow<=1);
